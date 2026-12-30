@@ -1,0 +1,1580 @@
+ Apply these patches to the Vite project from my previous reply. They move the chanting screen toward the supplied deep-green-and-gold reference, add the requested mantras and settings, and make Snake speed, color, and swipe controls configurable.
+
+**Email note:** no real support email was provided, and I don’t have a personal support email address to supply. I’ve added `VITE_SUPPORT_EMAIL`; once you set it to a real address, the Help page will display it as a clickable email link. It won’t invent one if the variable is blank.
+
+## 1. Add the optional support email
+
+Add this line to `.env.example`:
+
+```dotenv
+VITE_SUPPORT_EMAIL=
+```
+
+## 2. Update `src/main.js`
+
+### Replace `MANTRAS` and `DEFAULT_PREFS`
+
+Replace the existing `MANTRAS` array with:
+
+```js
+const MANTRAS = [
+  { id: "om-shanti", en: "Om Shanti", hi: "ॐ शान्तिः" },
+  {
+    id: "mool-mantar",
+    en: "Mool Mantar",
+    hi: "ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ ਨਿਰਭਉ ਨਿਰਵੈਰੁ"
+  },
+  {
+    id: "navkar-mantra",
+    en: "Navkar Mantra",
+    hi: "णमो अरिहंताणं, णमो सिद्धाणं, णमो आयरियाणं, णमो उवज्झायाणं, णमो लोए सव्वसाहूणं"
+  },
+  { id: "om-mani-padme-hum", en: "Om Mani Padme Hum", hi: "ॐ मणि पद्मे हूँ" },
+  { id: "om-sai-ram", en: "Om Sai Ram", hi: "ॐ साईं राम" },
+  {
+    id: "shani-mantra",
+    en: "Om Sham Shanaishcharaya Namah",
+    hi: "ॐ शं शनैश्चराय नमः"
+  },
+  {
+    id: "rudra-mantra",
+    en: "Om Namo Bhagavate Rudraya",
+    hi: "ॐ नमो भगवते रुद्राय"
+  },
+  {
+    id: "saraswati-beej",
+    en: "Om Aim Saraswatyai Namah",
+    hi: "ॐ ऐं सरस्वत्यै नमः"
+  },
+  { id: "swaminarayan", en: "Swaminarayan", hi: "स्वामिनारायण" },
+
+  { id: "radha", en: "Radha", hi: "राधा" },
+  { id: "shri-radha", en: "Shri Radha", hi: "श्री राधा" },
+  { id: "radhe-radhe", en: "Radhe Radhe", hi: "राधे राधे" },
+  { id: "shiv", en: "Shiv", hi: "शिव" },
+  { id: "samb-sadashiv", en: "Samb Sadashiv", hi: "संब सदाशिव" },
+  { id: "mahadev", en: "Mahadev", hi: "महादेव" },
+  { id: "har-har-mahadev", en: "Har Har Mahadev", hi: "हर हर महादेव" },
+  { id: "hanuman", en: "Hanuman", hi: "हनुमान" },
+  { id: "shri-ram", en: "Shri Ram", hi: "श्री राम" },
+  { id: "ram", en: "Ram", hi: "राम" },
+  { id: "sita-ram", en: "Sita Ram", hi: "सीता राम" },
+  { id: "jai-shri-ram", en: "Jai Shri Ram", hi: "जय श्री राम" },
+  { id: "krishna", en: "Krishna", hi: "कृष्ण" },
+  { id: "radhe-krishna", en: "Radhe Krishna", hi: "राधे कृष्ण" },
+  { id: "govind", en: "Govind", hi: "गोविंद" },
+  { id: "gopal", en: "Gopal", hi: "गोपाल" },
+  { id: "vishnu", en: "Vishnu", hi: "विष्णु" },
+  { id: "narayan", en: "Narayan", hi: "नारायण" },
+  { id: "ganesh", en: "Ganesh", hi: "गणेश" },
+  { id: "durga", en: "Durga", hi: "दुर्गा" },
+  { id: "kali", en: "Kali", hi: "काली" },
+  { id: "lakshmi", en: "Lakshmi", hi: "लक्ष्मी" },
+  { id: "saraswati", en: "Saraswati", hi: "सरस्वती" },
+  { id: "jagannath", en: "Jagannath", hi: "जगन्नाथ" },
+
+  // Retained from the initial app's mantra list.
+  {
+    id: "hare-ram",
+    en: "Hare Ram Hare Ram, Ram Ram Hare Hare",
+    hi: "हरे राम हरे राम, राम राम हरे हरे"
+  },
+  {
+    id: "hare-krishna",
+    en: "Hare Krishna Hare Krishna, Krishna Krishna Hare Hare",
+    hi: "हरे कृष्ण हरे कृष्ण, कृष्ण कृष्ण हरे हरे"
+  },
+  { id: "om-namah-shivaya", en: "Om Namah Shivaya", hi: "ॐ नमः शिवाय" },
+  {
+    id: "shri-ram-jai-ram",
+    en: "Shri Ram Jai Ram Jai Jai Ram",
+    hi: "श्री राम जय राम जय जय राम"
+  }
+];
+
+const THEME_PRESETS = {
+  prabhat: { mode: "light" },
+  shyam: { mode: "dark" },
+  ratri: { mode: "dark" },
+  kashi: { mode: "light" },
+  tulsi: { mode: "dark" },
+  "keli-kunj": { mode: "light" },
+  bhagwa: { mode: "light" }
+};
+
+const DEFAULT_PREFS = {
+  language: "en",
+  theme: "shyam",
+  mantra: "radha",
+  customMantra: "",
+  target: 108,
+  timezone: TZ_DEFAULT,
+  countdownMinutes: 15,
+  haptics: false,
+  snakeSpeed: 5,
+  snakeColor: "#c98342",
+  updatedAt: "1970-01-01T00:00:00.000Z",
+  targetHistory: []
+};
+```
+
+### Add translations for the new controls
+
+Immediately before the existing `t` function, add:
+
+```js
+const EXTRA_STRINGS = {
+  en: {
+    mala: "Mala",
+    time: "Time",
+    of: "of",
+    full: "Full",
+    undo: "Undo",
+    target108: "Set daily target to 108",
+    resetTimer: "Reset timer",
+    moreSettings: "More settings",
+    themes: "Themes",
+    haptics: "Haptics",
+    hapticsDesc: "A short vibration on each count when supported.",
+    on: "On",
+    off: "Off",
+    customName: "Custom mantra or name",
+    customHint: "Enter a name or mantra. It is displayed as text, never as HTML.",
+    saveCustom: "Use custom name",
+    snakeSettings: "Snake settings",
+    speed: "Speed",
+    slow: "Slow",
+    fast: "Fast",
+    snakeColor: "Snake color",
+    dataBackup: "Data backup",
+    completed: "completed",
+    supportEmailMissing: "Support email is not configured. Set VITE_SUPPORT_EMAIL in .env.",
+    themePrabhat: "Prabhat",
+    themeShyam: "Shyam",
+    themeRatri: "Ratri",
+    themeKashi: "Kashi",
+    themeTulsi: "Tulsi",
+    themeKeliKunj: "Keli Kunj",
+    themeBhagwa: "Bhagwa",
+    target108Set: "Daily target set to 108.",
+    undoDone: "Last chant undone.",
+    undoEmpty: "There is no chant to undo.",
+    customSaved: "Custom mantra selected.",
+    timers: "Timers"
+  },
+  hi: {
+    mala: "माला",
+    time: "समय",
+    of: "में से",
+    full: "पूर्ण स्क्रीन",
+    undo: "पूर्ववत",
+    target108: "दैनिक लक्ष्य 108 रखें",
+    resetTimer: "टाइमर रीसेट करें",
+    moreSettings: "और सेटिंग्स",
+    themes: "थीम",
+    haptics: "हैप्टिक स्पर्श",
+    hapticsDesc: "उपलब्ध होने पर हर जप पर छोटा कंपन।",
+    on: "चालू",
+    off: "बंद",
+    customName: "कस्टम मंत्र या नाम",
+    customHint: "नाम या मंत्र लिखें। इसे केवल पाठ की तरह दिखाया जाएगा।",
+    saveCustom: "कस्टम नाम चुनें",
+    snakeSettings: "स्नेक सेटिंग्स",
+    speed: "गति",
+    slow: "धीमी",
+    fast: "तेज़",
+    snakeColor: "साँप का रंग",
+    dataBackup: "डेटा बैकअप",
+    completed: "पूर्ण",
+    supportEmailMissing: "सहायता ईमेल सेट नहीं है। .env में VITE_SUPPORT_EMAIL रखें।",
+    themePrabhat: "प्रभात",
+    themeShyam: "श्याम",
+    themeRatri: "रात्रि",
+    themeKashi: "काशी",
+    themeTulsi: "तुलसी",
+    themeKeliKunj: "केलि कुंज",
+    themeBhagwa: "भगवा",
+    target108Set: "दैनिक लक्ष्य 108 रखा गया।",
+    undoDone: "पिछला जप पूर्ववत किया गया।",
+    undoEmpty: "पूर्ववत करने के लिए कोई जप नहीं है।",
+    customSaved: "कस्टम मंत्र चुना गया।",
+    timers: "टाइमर"
+  }
+};
+```
+
+Replace the original `t` function with:
+
+```js
+const t = (key) =>
+  EXTRA_STRINGS[state.lang]?.[key] ||
+  STRINGS[state.lang]?.[key] ||
+  STRINGS.en[key] ||
+  key;
+```
+
+Add `moreOpen: false` to the existing `state` object.
+
+### Replace the theme and mantra helpers
+
+Replace the existing `currentTheme()` and `currentMantra()` functions with:
+
+```js
+function currentTheme() {
+  const preference = state.prefs.theme;
+  if (THEME_PRESETS[preference]) return THEME_PRESETS[preference].mode;
+  if (preference === "light" || preference === "dark") return preference;
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function currentPalette() {
+  const preference = state.prefs.theme;
+  if (THEME_PRESETS[preference]) return preference;
+  return currentTheme() === "dark" ? "shyam" : "prabhat";
+}
+
+function cleanMantra(value) {
+  return String(value || "")
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .trim()
+    .slice(0, 100);
+}
+
+function currentMantra() {
+  if (state.prefs.mantra === "custom") {
+    const custom = cleanMantra(state.prefs.customMantra);
+    const fallback = state.lang === "hi" ? "कस्टम मंत्र" : "Custom mantra";
+    return { id: "custom", en: custom || fallback, hi: custom || fallback, text: custom || fallback };
+  }
+
+  const selected = MANTRAS.find((item) => item.id === state.prefs.mantra) || MANTRAS[0];
+  return {
+    ...selected,
+    text: state.lang === "hi" ? selected.hi : selected.en
+  };
+}
+
+function eventMantraText(event) {
+  const item = MANTRAS.find((mantra) =>
+    mantra.id === event.mantra ||
+    mantra.en === event.mantra ||
+    mantra.hi === event.mantra
+  );
+  if (item) return state.lang === "hi" ? item.hi : item.en;
+  return event.mantra_text || event.mantra || "";
+}
+
+function snakeStepInterval() {
+  const speed = Math.max(1, Math.min(10, Number(state.prefs.snakeSpeed) || 5));
+  return Math.max(60, 240 - (speed - 1) * 20);
+}
+
+function safeSnakeColor() {
+  const value = String(state.prefs.snakeColor || "");
+  return /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#c98342";
+}
+
+function lightenHex(hex, amount = 0.3) {
+  const value = safeSnakeColor();
+  const channel = (start) => {
+    const n = parseInt(value.slice(start, start + 2), 16);
+    return Math.round(n + (255 - n) * amount);
+  };
+  return `rgb(${channel(1)}, ${channel(3)}, ${channel(5)})`;
+}
+```
+
+### Update the mantra dropdown
+
+In `renderHeader()`, replace the existing `MANTRAS.map(...)` options with:
+
+```js
+${MANTRAS.map((m) => `
+  <option value="${m.id}" ${state.prefs.mantra === m.id ? "selected" : ""}>
+    ${esc(state.lang === "hi" ? m.hi : `${m.en} · ${m.hi}`)}
+  </option>
+`).join("")}
+<option value="custom" ${state.prefs.mantra === "custom" ? "selected" : ""}>
+  ${t("customName")}
+</option>
+```
+
+### Replace the statistics strip and mala rendering
+
+Replace `renderStatsStrip()` with:
+
+```js
+function renderStatsStrip(s) {
+  const malasCompletedToday = Math.floor(s.today / MALASIZE);
+
+  return `
+    <section class="stat-strip" aria-label="${t("stats")}">
+      <article class="mini-stat">
+        <span>${t("today")}</span>
+        <strong>${formatNumber(s.today)}</strong>
+        <small>${t("count")}</small>
+      </article>
+      <article class="mini-stat">
+        <span>${t("mala")}</span>
+        <strong>${formatNumber(malasCompletedToday)}</strong>
+        <small>${t("completed")}</small>
+      </article>
+      <article class="mini-stat">
+        <span>${t("total")}</span>
+        <strong>${formatNumber(s.total)}</strong>
+        <small>${t("count")}</small>
+      </article>
+      <article class="mini-stat">
+        <span>${t("time")}</span>
+        <strong>${formatDuration(s.activeTime)}</strong>
+        <small>${t("timer")}</small>
+      </article>
+    </section>`;
+}
+```
+
+Replace `renderMala()` with:
+
+```js
+function renderMala(total) {
+  const remainder = total % MALASIZE;
+  const progress = total === 0 ? 0 : (remainder === 0 ? MALASIZE : remainder);
+  const malaNumber = Math.max(1, Math.ceil(total / MALASIZE));
+
+  const beads = Array.from({ length: MALASIZE }, (_, index) =>
+    `<span class="bead ${index < progress ? "active" : ""}"
+      style="--a:${index * 360 / MALASIZE}deg"
+      aria-hidden="true"></span>`
+  ).join("");
+
+  return `
+    <div class="mala-ring" role="img"
+      aria-label="${formatNumber(progress)} ${t("of")} 108, ${t("currentMala")} ${formatNumber(malaNumber)}">
+      ${beads}
+      <div class="mala-center">
+        <span class="mala-lotus" aria-hidden="true">❋</span>
+        <strong class="chant-total">${formatNumber(progress)}</strong>
+        <span class="mala-of">${t("of")} 108</span>
+        <small>${t("mala")} ${formatNumber(malaNumber)}</small>
+        <div class="mala-divider" aria-hidden="true"><span>❋</span></div>
+        <span class="mala-mantra">${esc(currentMantra().text)}</span>
+      </div>
+    </div>`;
+}
+```
+
+Replace `renderChant()` with:
+
+```js
+function renderChant() {
+  const s = stats();
+
+  return `
+    <div class="page-wrap chant-page">
+      <div class="chant-topline">
+        <div>
+          <p class="eyebrow">${t("chant")}</p>
+          <h1>${esc(currentMantra().text)}</h1>
+        </div>
+      </div>
+
+      <section class="chant-stage" id="chantView">
+        <button class="button secondary fullscreen-back" data-action="fullscreen-back" hidden>
+          ${t("fullscreenBack")}
+        </button>
+
+        <div class="chant-hit-area" data-chant-area tabindex="0"
+          role="group" aria-label="${t("tapHint")}">
+          <p class="tap-hint">${t("tapHint")}</p>
+
+          ${renderMala(s.total)}
+
+          <button id="tapCount" class="button count-button" data-action="chant"
+            aria-label="${t("tapCount")}">
+            <span class="count-button-mark" aria-hidden="true">◉</span>
+            ${t("tapCount")}
+          </button>
+
+          <p class="mala-caption">
+            ${formatNumber(s.malaProgress)} ${t("of")} 108
+          </p>
+        </div>
+      </section>
+
+      ${renderStatsStrip(s)}
+
+      <section class="chant-control-row" aria-label="${t("settings")}">
+        <button class="control-button" data-action="fullscreen">
+          <span class="control-icon" aria-hidden="true">⛶</span>
+          <span>${t("full")}</span>
+        </button>
+
+        <button class="control-button" data-action="undo" ${state.events.length ? "" : "disabled"}>
+          <span class="control-icon" aria-hidden="true">↶</span>
+          <span>${t("undo")}</span>
+        </button>
+
+        <button class="control-button target-control" data-action="set-target-108"
+          aria-label="${t("target108")}" title="${t("target108")}">
+          <span class="control-icon" aria-hidden="true">◎</span>
+          <span>108</span>
+        </button>
+
+        <button class="control-button" data-action="timer-reset"
+          aria-label="${t("resetTimer")}" title="${t("resetTimer")}">
+          <span class="control-icon" aria-hidden="true">↻</span>
+          <span>${t("reset")}</span>
+        </button>
+
+        <button class="control-button" data-action="open-more"
+          aria-haspopup="dialog">
+          <span class="control-icon" aria-hidden="true">•••</span>
+          <span>${t("more")}</span>
+        </button>
+      </section>
+    </div>`;
+}
+```
+
+### Add the theme choices and More settings sheet
+
+Add these functions after `renderChant()`:
+
+```js
+function renderThemeChoices() {
+  const themes = [
+    ["prabhat", "themePrabhat"],
+    ["shyam", "themeShyam"],
+    ["ratri", "themeRatri"],
+    ["kashi", "themeKashi"],
+    ["tulsi", "themeTulsi"],
+    ["keli-kunj", "themeKeliKunj"],
+    ["bhagwa", "themeBhagwa"],
+    ["system", "system"]
+  ];
+
+  return `
+    <div class="theme-grid">
+      ${themes.map(([id, label]) => `
+        <button class="theme-chip ${state.prefs.theme === id ? "selected" : ""}"
+          data-action="set-theme" data-theme="${id}"
+          aria-pressed="${state.prefs.theme === id}">
+          ${t(label)}
+        </button>
+      `).join("")}
+    </div>`;
+}
+
+function renderMoreSheet() {
+  if (!state.moreOpen) return "";
+
+  return `
+    <div class="sheet-backdrop" data-action="close-more">
+      <section class="more-sheet" role="dialog" aria-modal="true"
+        aria-labelledby="moreSheetTitle" data-no-count>
+        <div class="sheet-handle" aria-hidden="true"></div>
+
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow">${t("settings")}</p>
+            <h2 id="moreSheetTitle">${t("moreSettings")}</h2>
+          </div>
+          <button class="sheet-close" data-action="close-more"
+            aria-label="${t("close")}">×</button>
+        </header>
+
+        <div class="sheet-content">
+          <section class="more-section">
+            <h3>${t("themes")}</h3>
+            ${renderThemeChoices()}
+          </section>
+
+          <section class="more-section setting-row">
+            <div>
+              <h3>${t("haptics")}</h3>
+              <p>${t("hapticsDesc")}</p>
+            </div>
+            <button class="settings-toggle" data-action="toggle-haptics"
+              aria-pressed="${Boolean(state.prefs.haptics)}">
+              ${state.prefs.haptics ? t("on") : t("off")}
+            </button>
+          </section>
+
+          <section class="more-section">
+            <h3>${t("customName")}</h3>
+            <p class="subtle">${t("customHint")}</p>
+            <div class="custom-mantra-row">
+              <input id="customMantraInput" type="text" maxlength="100"
+                value="${esc(state.prefs.customMantra || "")}"
+                placeholder="${t("customName")}" aria-label="${t("customName")}">
+              <button class="button secondary" data-action="save-custom-mantra">
+                ${t("saveCustom")}
+              </button>
+            </div>
+          </section>
+
+          <section class="more-section">
+            <h3>${t("snakeSettings")}</h3>
+            <div class="snake-personal-grid">
+              <label class="speed-setting">
+                <span>${t("speed")}: <strong id="snakeSpeedValue">${formatNumber(state.prefs.snakeSpeed || 5)}</strong></span>
+                <input id="snakeSpeed" type="range" min="1" max="10" step="1"
+                  value="${Math.max(1, Math.min(10, Number(state.prefs.snakeSpeed) || 5))}">
+                <span class="range-labels"><span>${t("slow")}</span><span>${t("fast")}</span></span>
+              </label>
+
+              <label class="color-setting">
+                <span>${t("snakeColor")}</span>
+                <input id="snakeColor" type="color" value="${safeSnakeColor()}">
+              </label>
+            </div>
+          </section>
+
+          <section class="more-section">
+            <h3>${t("timers")}</h3>
+            ${renderTimer()}
+          </section>
+
+          <section class="more-section backup-section">
+            <div>
+              <h3>${t("dataBackup")}</h3>
+              <p>${t("guestInfo")}</p>
+            </div>
+            <button class="button primary" data-action="export">${t("export")}</button>
+          </section>
+        </div>
+      </section>
+    </div>`;
+}
+```
+
+In `renderSettings()`, replace its existing theme button block with:
+
+```js
+<article class="card">
+  <div class="section-heading">
+    <div><p class="eyebrow">${t("themes")}</p><h2>${t("theme")}</h2></div>
+  </div>
+  ${renderThemeChoices()}
+</article>
+```
+
+### Add the configured email to Help
+
+Near the existing Supabase setup, add:
+
+```js
+const supportEmailCandidate = String(import.meta.env.VITE_SUPPORT_EMAIL || "").trim();
+const SUPPORT_EMAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(supportEmailCandidate)
+  ? supportEmailCandidate
+  : "";
+```
+
+In `renderSimplePage()`, replace the existing `help:` content with:
+
+```js
+help: `
+  <p>${t("helpText")}</p>
+  <p class="support-email">
+    <strong>${t("email")}:</strong>
+    ${
+      SUPPORT_EMAIL
+        ? `<a href="mailto:${esc(SUPPORT_EMAIL)}">${esc(SUPPORT_EMAIL)}</a>`
+        : `<span>${t("supportEmailMissing")}</span>`
+    }
+  </p>
+`,
+```
+
+### Show the More sheet and apply the selected color theme
+
+In `render()`, replace:
+
+```js
+document.body.dataset.theme = state.theme;
+```
+
+with:
+
+```js
+document.body.dataset.theme = state.theme;
+document.body.dataset.palette = currentPalette();
+```
+
+At the end of the `root.innerHTML` template in `render()`, append the sheet:
+
+```js
+root.innerHTML = `${renderHeader()}<main id="mainContent">${view}</main>${renderFooter()}${renderMoreSheet()}`;
+```
+
+In `navigate()`, close the sheet when changing pages:
+
+```js
+state.moreOpen = false;
+```
+
+Also set `state.moreOpen = false;` in the existing `hashchange` handler before calling `render()`.
+
+### Make chanting use the selected mantra, haptics, and Undo
+
+Replace the `mantra` value in `chant()` with `currentMantra().text`:
+
+```js
+const event = {
+  id: uuid(),
+  user_id: state.user?.id || null,
+  mantra: currentMantra().text,
+  created_at: now.toISOString(),
+  timezone: state.prefs.timezone,
+  local_date: dateKey(now),
+  session_id: state.chantSessionId
+};
+```
+
+After `saveEvent(event);`, add:
+
+```js
+if (state.prefs.haptics && navigator.vibrate) navigator.vibrate(12);
+```
+
+Add this function after `chant()`:
+
+```js
+async function undoLastChant() {
+  const event = [...state.events].sort((a, b) =>
+    b.created_at.localeCompare(a.created_at)
+  )[0];
+
+  if (!event) {
+    toast(t("undoEmpty"));
+    return;
+  }
+
+  try {
+    await db.deleteEventForUndo(event.id, Boolean(event.user_id));
+    state.events = state.events.filter((item) => item.id !== event.id);
+    render();
+    if (event.user_id) scheduleSync(100);
+    toast(t("undoDone"));
+  } catch {
+    toast(t("storageError"));
+  }
+}
+```
+
+In the Home page recent-activity rendering, replace:
+
+```js
+esc(MANTRAS.find((m) => m.id === event.mantra)?.text || event.mantra)
+```
+
+with:
+
+```js
+esc(eventMantraText(event))
+```
+
+### Update controls and custom-mantra handling
+
+In `handleClick()`, add these cases alongside the other actions:
+
+```js
+if (action === "open-more") {
+  state.moreOpen = true;
+  render();
+  requestAnimationFrame(() => document.querySelector(".sheet-close")?.focus());
+  return;
+}
+
+if (action === "close-more") {
+  if (actionElement.classList.contains("sheet-backdrop") && event.target !== actionElement) {
+    return;
+  }
+  state.moreOpen = false;
+  render();
+  return;
+}
+
+if (action === "toggle-haptics") {
+  savePrefs({ haptics: !state.prefs.haptics });
+  return;
+}
+
+if (action === "set-target-108") {
+  savePrefs({ target: 108 });
+  toast(t("target108Set"));
+  return;
+}
+
+if (action === "undo") {
+  await undoLastChant();
+  return;
+}
+
+if (action === "save-custom-mantra") {
+  const input = document.querySelector("#customMantraInput");
+  const customMantra = cleanMantra(input?.value);
+  if (!customMantra) {
+    toast(t("customName"));
+    return;
+  }
+
+  savePrefs({ mantra: "custom", customMantra });
+  if (state.game) {
+    state.game.record.mantra = customMantra;
+    persistGame();
+  }
+  toast(t("customSaved"));
+  return;
+}
+```
+
+Replace the existing mantra-select change handling with:
+
+```js
+root.addEventListener("change", (event) => {
+  if (event.target.id === "mantraSelect") {
+    savePrefs({ mantra: event.target.value }, false);
+
+    if (state.game) {
+      state.game.record.mantra = currentMantra().text;
+
+      document.querySelectorAll(".bubble").forEach((bubble) => {
+        bubble.textContent = currentMantra().text;
+        bubble.setAttribute("aria-label", `${t("pop")}: ${currentMantra().text}`);
+      });
+
+      const food = document.querySelector("#snakeFood");
+      if (food) {
+        food.textContent = currentMantra().text;
+        food.setAttribute("aria-label", currentMantra().text);
+      }
+
+      persistGame();
+      if (state.page === "play" && state.game.kind === "snake") drawSnake();
+    }
+
+    render();
+    return;
+  }
+
+  if (event.target.id === "snakeSpeed") {
+    const speed = Math.max(1, Math.min(10, Number(event.target.value) || 5));
+    savePrefs({ snakeSpeed: speed }, false);
+    const output = document.querySelector("#snakeSpeedValue");
+    if (output) output.textContent = formatNumber(speed);
+    return;
+  }
+
+  if (event.target.id === "snakeColor") {
+    const value = String(event.target.value || "");
+    if (/^#[0-9a-fA-F]{6}$/.test(value)) {
+      savePrefs({ snakeColor: value }, false);
+      drawSnake();
+    }
+  }
+});
+```
+
+Add this delegated input listener so the Snake speed value updates while dragging:
+
+```js
+root.addEventListener("input", (event) => {
+  if (event.target.id === "snakeSpeed") {
+    const output = document.querySelector("#snakeSpeedValue");
+    if (output) output.textContent = formatNumber(Number(event.target.value) || 5);
+  }
+});
+```
+
+In `handleClick()`, change the theme-toggle branch to choose the reference-compatible palettes:
+
+```js
+if (action === "toggle-theme") {
+  const next = currentTheme() === "dark" ? "prabhat" : "shyam";
+  savePrefs({ theme: next });
+  toast(t("themeChanged"));
+  return;
+}
+```
+
+### Persist event deletions when Undo is used offline
+
+Inside `LocalDB`, replace the existing `removeQueue()` method with:
+
+```js
+removeQueue(id) {
+  return new Promise((resolve, reject) => {
+    const tx = this.db.transaction("queue", "readwrite");
+    tx.objectStore("queue").delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+```
+
+Add this method to `LocalDB`:
+
+```js
+deleteEventForUndo(eventId, queueCloudDelete) {
+  return new Promise((resolve, reject) => {
+    const tx = this.db.transaction(["events", "queue"], "readwrite");
+    tx.objectStore("events").delete(eventId);
+
+    const queue = tx.objectStore("queue");
+    queue.delete(`event:${eventId}`);
+
+    if (queueCloudDelete) {
+      queue.put({
+        id: `delete-event:${eventId}`,
+        kind: "delete-event",
+        record_id: eventId,
+        queued_at: new Date().toISOString()
+      });
+    }
+
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error("Undo transaction aborted"));
+  });
+}
+```
+
+Add this function near `syncNow()`:
+
+```js
+async function syncEventDeletions(userId) {
+  const queue = await db.all("queue");
+
+  for (const item of queue.filter((row) => row.kind === "delete-event")) {
+    const { error } = await supabase
+      .from("chant_events")
+      .delete()
+      .eq("id", item.record_id)
+      .eq("user_id", userId);
+
+    if (error) throw error;
+    await db.removeQueue(item.id);
+  }
+}
+```
+
+In `syncNow()`, call it before uploading the event table:
+
+```js
+await syncSettings(userId);
+await syncEventDeletions(userId);
+await syncTable("event", "events", "chant_events", userId);
+```
+
+The existing database schema already has a primary key on event IDs and an owner-only delete policy, so the deletion is idempotent and remains scoped to the authenticated user.
+
+## 3. Update Snake scoring, speed, color, and touch input
+
+In `startGame()`, initialize the game record’s mantra using the selected display text:
+
+```js
+mantra: currentMantra().text,
+```
+
+In `persistGame()`, replace:
+
+```js
+game.record.mantra = state.prefs.mantra;
+```
+
+with:
+
+```js
+game.record.mantra = currentMantra().text;
+```
+
+In `renderPlay()`, after the Snake board and direction pad, add a persistent score pop-up:
+
+```js
+<div class="snake-score-pop" role="status" aria-live="polite">
+  <span>${t("score")}</span>
+  <strong id="snakeScoreFloat">${formatNumber(game.score)}</strong>
+  <span>${t("collected")}</span>
+</div>
+```
+
+Place it immediately after the Snake `.direction-pad` markup.
+
+In `updateGameScore()`, after updating `#gameScore`, add:
+
+```js
+const floatingScore = document.querySelector("#snakeScoreFloat");
+if (floatingScore) {
+  floatingScore.textContent = formatNumber(game.score);
+  floatingScore.classList.remove("score-bump");
+  requestAnimationFrame(() => floatingScore.classList.add("score-bump"));
+}
+```
+
+The Snake game already has no target score. To make its movement speed use the new setting, replace:
+
+```js
+while (snakeAccumulator >= 125) {
+  snakeAccumulator -= 125;
+```
+
+with:
+
+```js
+while (snakeAccumulator >= snakeStepInterval()) {
+  snakeAccumulator -= snakeStepInterval();
+```
+
+In `drawSnake()`, replace the existing head/body fill-color selection with:
+
+```js
+const bodyColor = safeSnakeColor();
+const headColor = lightenHex(bodyColor, 0.32);
+
+game.snake.forEach((part, index) => {
+  ctx.fillStyle = index === 0 ? headColor : bodyColor;
+  const radius = index === 0 ? 7 : 5;
+  ctx.beginPath();
+  ctx.roundRect(part.x * cell + 2, part.y * cell + 2, cell - 4, cell - 4, radius);
+  ctx.fill();
+});
+```
+
+Replace the existing `pointerdown` and `pointerup` swipe listeners with:
+
+```js
+root.addEventListener("pointerdown", (event) => {
+  const board = event.target.closest(".snake-board");
+  if (!board || state.game?.kind !== "snake" || state.game.over) return;
+  if (event.target.closest(".game-overlay")) return;
+
+  swipeStart = {
+    x: event.clientX,
+    y: event.clientY,
+    pointerId: event.pointerId,
+    board
+  };
+
+  try {
+    board.setPointerCapture(event.pointerId);
+  } catch {
+    // Pointer capture is not supported in every browser.
+  }
+});
+
+root.addEventListener("pointerup", (event) => {
+  if (!swipeStart || event.pointerId !== swipeStart.pointerId) return;
+
+  const start = swipeStart;
+  swipeStart = null;
+
+  const dx = event.clientX - start.x;
+  const dy = event.clientY - start.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+
+  const direction = Math.abs(dx) > Math.abs(dy)
+    ? (dx > 0 ? "right" : "left")
+    : (dy > 0 ? "down" : "up");
+
+  setSnakeDirection(direction);
+});
+
+root.addEventListener("pointercancel", () => {
+  swipeStart = null;
+});
+```
+
+This listens on the board rather than requiring the release to occur over the canvas. Keep the existing wrap logic in `snakeStep()`; it already wraps the head around all four edges.
+
+## 4. Add the layout and theme styles
+
+Append this to the end of `src/style.css`:
+
+```css
+/* Reference-inspired forest green and warm gold palettes */
+body[data-palette="shyam"] {
+  --bg: #06271d;
+  --bg-deep: #0a3527;
+  --surface: #0a3023;
+  --surface-raised: #103a2c;
+  --text: #f3e7d0;
+  --muted: #9ab5a5;
+  --line: #174635;
+  --saffron: #e8ca91;
+  --saffron-dark: #d5ad6e;
+  --saffron-soft: #123d2d;
+  --gold: #d7b778;
+  --bead: #82502e;
+  --black-bead: #050504;
+  --shadow: 0 16px 42px rgba(0, 0, 0, .2);
+  background: #06271d;
+}
+
+body[data-palette="ratri"] {
+  --bg: #101814;
+  --bg-deep: #19251e;
+  --surface: #18251e;
+  --surface-raised: #202e26;
+  --text: #f1e7d5;
+  --muted: #a7b6a9;
+  --line: #34483a;
+  --saffron: #d5b77f;
+  --saffron-dark: #c39a5c;
+  --saffron-soft: #26382c;
+  --gold: #ceb47e;
+  --bead: #795139;
+  --black-bead: #030303;
+}
+
+body[data-palette="kashi"] {
+  --bg: #edf2eb;
+  --bg-deep: #dfe8df;
+  --surface: #f8fbf5;
+  --surface-raised: #fffdf7;
+  --text: #27342c;
+  --muted: #65766a;
+  --line: #d0ded1;
+  --saffron: #287259;
+  --saffron-dark: #1f5c47;
+  --saffron-soft: #d9e9de;
+  --gold: #a38b55;
+  --bead: #a77b54;
+  --black-bead: #080807;
+}
+
+body[data-palette="tulsi"] {
+  --bg: #10281d;
+  --bg-deep: #183725;
+  --surface: #183628;
+  --surface-raised: #214230;
+  --text: #f0ebd7;
+  --muted: #aec1a8;
+  --line: #365540;
+  --saffron: #d9c28c;
+  --saffron-dark: #b5a16e;
+  --saffron-soft: #263f2d;
+  --gold: #c5ad72;
+  --bead: #865538;
+  --black-bead: #030303;
+}
+
+body[data-palette="keli-kunj"] {
+  --bg: #f2eee2;
+  --bg-deep: #e6dfcf;
+  --surface: #fbf8ef;
+  --surface-raised: #fffdf8;
+  --text: #33291f;
+  --muted: #796b58;
+  --line: #dfd2bb;
+  --saffron: #806047;
+  --saffron-dark: #654a37;
+  --saffron-soft: #e8ddc6;
+  --gold: #b28c50;
+  --bead: #966445;
+  --black-bead: #080807;
+}
+
+body[data-palette="bhagwa"] {
+  --bg: #f4ecdf;
+  --bg-deep: #eadbc4;
+  --surface: #fff8eb;
+  --surface-raised: #fffdf7;
+  --text: #39271b;
+  --muted: #79624e;
+  --line: #e4ceb0;
+  --saffron: #a94718;
+  --saffron-dark: #843711;
+  --saffron-soft: #f0dcc0;
+  --gold: #c18a48;
+  --bead: #92542f;
+  --black-bead: #080807;
+}
+
+body[data-palette="shyam"] .button.primary,
+body[data-palette="ratri"] .button.primary,
+body[data-palette="tulsi"] .button.primary,
+body[data-palette="shyam"] .count-button,
+body[data-palette="ratri"] .count-button,
+body[data-palette="tulsi"] .count-button {
+  color: #183222;
+}
+
+/* The counter circle comes first, then Today/Mala/Total/Time, then controls. */
+.chant-page {
+  max-width: 900px;
+}
+
+.chant-topline {
+  justify-content: center;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.chant-topline h1 {
+  font-size: clamp(22px, 4vw, 34px);
+}
+
+.chant-stage {
+  padding: clamp(18px, 4vw, 34px);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(199, 163, 99, .13), transparent 17rem),
+    var(--surface);
+}
+
+.chant-hit-area {
+  min-height: 0;
+  gap: 14px;
+  touch-action: manipulation;
+}
+
+.mala-ring {
+  --ring-size: min(86vw, 510px);
+  --bead-radius: calc(var(--ring-size) / 2 - 11px);
+  border-color: color-mix(in srgb, var(--gold) 42%, transparent);
+  box-shadow: inset 0 0 0 8px color-mix(in srgb, var(--saffron-soft) 28%, transparent);
+}
+
+.bead {
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  background:
+    radial-gradient(circle at 30% 25%, #c38a57 0, #86502f 45%, #482817 100%);
+  border: 1px solid rgba(40, 21, 10, .65);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .24);
+}
+
+.bead.active {
+  background: #050504;
+  border-color: rgba(241, 225, 195, .28);
+  box-shadow: 0 0 0 1px rgba(241, 225, 195, .12);
+}
+
+.mala-center {
+  max-width: 76%;
+}
+
+.mala-lotus {
+  color: var(--gold);
+  font-size: clamp(24px, 5vw, 36px);
+  line-height: 1;
+}
+
+.chant-total {
+  margin: 2px 0 0;
+  font-family: Georgia, "Noto Serif Devanagari", serif;
+  font-size: clamp(74px, 14vw, 132px);
+  font-weight: 600;
+  letter-spacing: -.05em;
+  line-height: .98;
+}
+
+.mala-of {
+  color: var(--text);
+  font-size: clamp(17px, 3vw, 23px);
+  font-weight: 650;
+}
+
+.mala-center > small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.mala-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 220px);
+  margin: 8px auto 3px;
+  color: var(--gold);
+}
+
+.mala-divider::before,
+.mala-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+
+.mala-mantra {
+  color: var(--text);
+  font-size: clamp(17px, 3vw, 24px);
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.count-button {
+  min-height: 64px;
+  border-radius: 999px;
+  color: #163322;
+  background: linear-gradient(110deg, #f0d9a6, #d5a15f);
+  font-size: clamp(17px, 3vw, 22px);
+  box-shadow: 0 8px 22px rgba(167, 122, 59, .25);
+  touch-action: manipulation;
+}
+
+body[data-palette="shyam"] .count-button,
+body[data-palette="ratri"] .count-button,
+body[data-palette="tulsi"] .count-button {
+  color: #153222;
+}
+
+.stat-strip {
+  margin: 15px 0;
+}
+
+.mini-stat {
+  border-radius: 15px;
+  text-align: center;
+}
+
+.mini-stat span {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.chant-control-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin: 14px 0 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.control-button {
+  min-width: 0;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--muted);
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: 650;
+  transition: transform .16s ease, background .16s ease, color .16s ease;
+}
+
+.control-button:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--saffron-soft);
+  transform: translateY(-1px);
+}
+
+.control-icon {
+  font-size: 23px;
+  line-height: 1.1;
+}
+
+.target-control {
+  color: #173423;
+  background: var(--saffron);
+  border-color: transparent;
+}
+
+body[data-theme="dark"] .target-control {
+  color: #173423;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: env(safe-area-inset-top);
+  background: rgba(10, 16, 12, .55);
+  backdrop-filter: blur(5px);
+}
+
+.more-sheet {
+  width: min(760px, 100%);
+  max-height: min(90dvh, 900px);
+  overflow-y: auto;
+  padding: 12px 22px calc(22px + env(safe-area-inset-bottom));
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  color: var(--text);
+  background: var(--surface-raised);
+  box-shadow: 0 -12px 45px rgba(0, 0, 0, .22);
+  animation: sheet-in .22s ease-out both;
+}
+
+@keyframes sheet-in {
+  from { opacity: .7; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sheet-handle {
+  width: 62px;
+  height: 5px;
+  margin: 0 auto 16px;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.sheet-head h2 {
+  margin: 0;
+}
+
+.sheet-close {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 26px;
+}
+
+.sheet-content {
+  display: grid;
+  gap: 12px;
+}
+
+.more-section {
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+}
+
+.more-section h3 {
+  margin-bottom: 10px;
+}
+
+.more-section > p,
+.setting-row p,
+.backup-section p {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.theme-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.theme-chip {
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.theme-chip.selected {
+  border-color: var(--saffron);
+  color: var(--saffron-dark);
+  background: var(--saffron-soft);
+}
+
+.setting-row,
+.backup-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.setting-row h3,
+.backup-section h3 {
+  margin-bottom: 3px;
+}
+
+.settings-toggle {
+  min-width: 76px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.settings-toggle[aria-pressed="true"] {
+  border-color: var(--saffron);
+  color: #173423;
+  background: var(--saffron);
+}
+
+.custom-mantra-row {
+  display: flex;
+  gap: 9px;
+}
+
+.custom-mantra-row input {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.snake-personal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px;
+  gap: 18px;
+  align-items: end;
+}
+
+.speed-setting,
+.color-setting {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.speed-setting input[type="range"] {
+  width: 100%;
+  accent-color: var(--saffron);
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.color-setting input[type="color"] {
+  width: 100%;
+  height: 42px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.more-sheet .timer-card {
+  box-shadow: none;
+}
+
+.snake-board,
+.snake-board canvas {
+  touch-action: none;
+  user-select: none;
+}
+
+.snake-score-pop {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.snake-score-pop span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.snake-score-pop strong {
+  color: var(--saffron);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-bump {
+  animation: score-bump .18s ease-out;
+}
+
+@keyframes score-bump {
+  50% { transform: scale(1.25); }
+}
+
+.bubble {
+  touch-action: manipulation;
+}
+
+@media (max-width: 560px) {
+  .chant-stage {
+    padding: 18px 9px;
+  }
+
+  .chant-hit-area {
+    gap: 12px;
+  }
+
+  .mala-ring {
+    --ring-size: min(86vw, 420px);
+  }
+
+  .bead {
+    width: 7px;
+    height: 7px;
+    margin: -3.5px;
+  }
+
+  .chant-control-row {
+    gap: 5px;
+  }
+
+  .control-button {
+    min-height: 67px;
+    border-radius: 15px;
+    font-size: 11px;
+  }
+
+  .control-icon {
+    font-size: 20px;
+  }
+
+  .snake-personal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .custom-mantra-row {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-sheet,
+  .score-bump {
+    animation: none !important;
+  }
+}
+```
+
+The activated mala beads remain **black**; the other beads keep their base wood tone. The counter circle now displays the current mala progress (`1–108`), while the row below it shows Today, malas completed today, lifetime Total, and Time.
+
+After adding a real support address to `.env`, for example `VITE_SUPPORT_EMAIL=your-real-address@your-domain.com`, restart Vite so the Help page can display it.
